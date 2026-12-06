@@ -212,6 +212,14 @@ class PostsController extends ControllerBase
 
         if (!empty($id)) {
             $object = Posts::findFirstById($id);
+            if (!$object) {
+                $this->flashSession->error(t("Post doesn't exist."));
+                return $this->indexRedirect();
+            }
+            if (!$this->auth->isTrustModeration() && $this->auth->getUserId() != $object->getUsersId()) {
+                $this->flashSession->error(t("You don't have permission"));
+                return $this->currentRedirect();
+            }
             $object->setSlug($this->slug->generate($this->request->getPost('title')));
             // @Todo continue When moderator or admin edit post
             // Just to save history when user is TrustModerator and the user not owner the post
